@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لعبة الدردشة التفاعلية الكبرى</title>
+<style>
+body {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+    transition: background-color 0.5s;
+}
+h1 { color: #ff4b5c; }
+p { font-size: 18px; line-height: 1.6; }
+.button {
+    padding: 10px 20px;
+    margin: 5px;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #4b9eff;
+    color: white;
+}
+.button:hover { background-color: #357ae8; }
+#chatArea p { margin: 10px 0; }
+img.choiceImg { width: 100px; margin: 10px auto; display: block; }
+</style>
+</head>
+<body>
+<h1>🎮 لعبة الدردشة التفاعلية الكبرى</h1>
+<p>اضغط الزرار عشان نبدأ المغامرة!</p>
+<button class="button" onclick="startChat()">ابدأ الدردشة</button>
+<div id="chatArea"></div>
+
+<script>
+const chatArea = document.getElementById("chatArea");
+
+const questions = [
+    {q: "إنت عامل إيه دلوقتي؟", options:["تمام","مش كويس"], replies:["جميل 😎 مبسوط انك كويس!","آه فهمت، يارب يومك يتحسن ❤️"], color:["#1e3a5f","#5f1e1e"]},
+    {q: "تحب إيه من الألعاب أو البرمجة؟", options:["فري فاير","برمجة","حاجات تانية"], replies:["أيوه فري فاير جامدة 🔥","رائع 👏 البرمجة رائعة!","حلو ده ممتع 😁"]},
+    {q: "تحب تعمل إيه النهارده؟", options:["ألعب","أتعلم","راحة"], replies:["يلا نلعب 🎮","شاطر التعلم مهم 😇","تمام استرخِ 😌"]},
+    {q: "تحب اللون إيه في الموقع؟", options:["أزرق","أحمر","أخضر"], replies:["تمام الأزرق 💙","الأحمر 🔥","الأخضر 💚"], color:["#1e3a5f","#5f1e1e","#1e5f3a"]},
+    {q: "تحب تسمع موسيقى أثناء اللعب؟", options:["أيوه","لأ"], replies:["رائع 🎵 الموسيقى حلوة!","تمام، هادي أفضل 😌"]},
+    {q: "تحب نصائح برمجة مني؟", options:["أيوه","لأ"], replies:["تمام، هديك نصايح رهيبة! 😎","تمام، ممكن تتعلم لوحدك"]},
+    {q: "تحب الألعاب أكشن ولا تفكير؟", options:["أكشن","تفكير"], replies:["أكشن جامد 💥","تفكير ممتع 🧠"]},
+    {q: "تحب تتابع يوتيوب ولا تيك توك؟", options:["يوتيوب","تيك توك"], replies:["يوتيوب فيه حاجات كتير 👍","تيك توك سريع 😏"]},
+    {q: "تحب تجرب حاجة جديدة دلوقتي؟", options:["أيوه","لأ"], replies:["تمام، استعد للمغامرة! 🎮","تمام، خليك مسترخي 😌"]},
+    {q: "تحب أديك تحدي صغير؟", options:["أيوه","لأ"], replies:["تمام، هبدأ التحدي 😎","تمام، دلوقتي استرخِ 😁"]},
+    {q: "تحب الحيوانات؟", options:["أيوه","لأ"], replies:["أنا كمان 🐶🐱","تمام 😅"]},
+    {q: "تحب الطبيعة؟", options:["أيوه","لأ"], replies:["الطبيعة رائعة 🌳🌞","تمام، كل واحد واهتماماته 😌"]},
+    {q: "تحب الأفلام؟", options:["أكشن","كوميديا","رعب"], replies:["أكشن جامد 💥","كوميديا ممتعة 😂","رعب 😱 حماس!"]},
+    {q: "تحب الرياضة؟", options:["أيوه","لأ"], replies:["رائع 🏀⚽","تمام 😌"]},
+    {q: "تحب الرسم؟", options:["أيوه","لأ"], replies:["حلو 👍 فنون رائعة","تمام 😅"]},
+    {q: "تحب السفر؟", options:["أيوه","لأ"], replies:["سفر ممتع ✈️","تمام 😌"]},
+    {q: "تحب البرمجة بالبايثون ولا السي++؟", options:["بايثون","سي++"], replies:["بايثون رهيب 🐍","سي++ قوي 💻"]},
+    {q: "تحب الشاي ولا القهوة؟", options:["شاي","قهوة"], replies:["شاي ☕","قهوة ☕🔥"]},
+    {q: "تحب الألعاب أونلاين ولا أوفلاين؟", options:["أونلاين","أوفلاين"], replies:["أونلاين ممتعة 🌐","أوفلاين هادية 😌"]},
+    {q: "تحب أكمل الدردشة ولا أوقف هنا؟", options:["أكمل","أوقف"], replies:["تمام، يلا نكمل! 😎","تمام، شكرًا على الوقت ❤️"]}
+];
+
+let currentQuestion = 0;
+
+function startChat() {
+    chatArea.innerHTML = "";
+    currentQuestion = 0;
+    askNext();
+}
+
+function askNext() {
+    if(currentQuestion >= questions.length){
+        chatArea.innerHTML += `<p>🎉 خلصت الدردشة! شكرًا على وقتك ❤️</p>`;
+        return;
+    }
+    const q = questions[currentQuestion];
+    chatArea.innerHTML += `<p>${q.q}</p>`;
+    q.options.forEach((opt,index)=>{
+        const btn = document.createElement("button");
+        btn.className = "button";
+        btn.textContent = opt;
+        btn.onclick = ()=>handleAnswer(index);
+        chatArea.appendChild(btn);
+    });
+}
+
+function handleAnswer(index){
+    const q = questions[currentQuestion];
+    chatArea.innerHTML += `<p>✅ أنت اخترت: ${q.options[index]}</p>`;
+    chatArea.innerHTML += `<p>${q.replies[index]}</p>`;
+    if(q.color){
+        document.body.style.backgroundColor = q.color[index];
+    }
+    // إضافة صورة صغيرة للمرح 😎
+    if(Math.random()<0.4){
+        const img = document.createElement("img");
+        img.src = "https://i.imgur.com/8Km9tLL.png"; // صورة صغيرة عشوائية
+        img.className = "choiceImg";
+        chatArea.appendChild(img);
+    }
+    currentQuestion++;
+    askNext();
+}
+</script>
+</body>
+</html>
